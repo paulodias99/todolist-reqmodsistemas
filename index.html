@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Tarefas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fdf6f0;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+    h1 {
+      text-align: center;
+      color: #6d597a;
+    }
+    #taskInput {
+      width: 70%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    #addBtn {
+      padding: 8px 12px;
+      background: #a0c4ff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #addBtn:hover {
+      background: #89b0f5;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffe5ec;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    li.completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .actions button {
+      margin-left: 6px;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .editBtn { background: #caffbf; }
+    .editBtn:hover { background: #b0f4a3; }
+    .deleteBtn { background: #ffadad; }
+    .deleteBtn:hover { background: #ff8585; }
+    #limitMsg {
+      color: red;
+      font-weight: bold;
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lista de Tarefas</h1>
+    <div>
+      <input type="text" id="taskInput" placeholder="Digite uma tarefa...">
+      <button id="addBtn">Adicionar</button>
+    </div>
+    <p id="limitMsg">⚠️ Você atingiu o limite de 10 tarefas!</p>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const limitMsg = document.getElementById("limitMsg");
+    const MAX_TASKS = 10;
+
+    function updateLimitMsg() {
+      if (taskList.children.length >= MAX_TASKS) {
+        limitMsg.style.display = "block";
+        addBtn.disabled = true;
+      } else {
+        limitMsg.style.display = "none";
+        addBtn.disabled = false;
+      }
+    }
+
+    function addTask() {
+      if (!taskInput.value.trim()) return;
+      if (taskList.children.length >= MAX_TASKS) return;
+
+      const li = document.createElement("li");
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.addEventListener("change", () => {
+        li.classList.toggle("completed", checkbox.checked);
+      });
+
+      const span = document.createElement("span");
+      span.textContent = taskInput.value;
+
+      const actions = document.createElement("div");
+      actions.classList.add("actions");
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Editar";
+      editBtn.classList.add("editBtn");
+      editBtn.addEventListener("click", () => {
+        const newTask = prompt("Edite a tarefa:", span.textContent);
+        if (newTask !== null && newTask.trim() !== "") {
+          span.textContent = newTask;
+        }
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Excluir";
+      deleteBtn.classList.add("deleteBtn");
+      deleteBtn.addEventListener("click", () => {
+        li.remove();
+        updateLimitMsg();
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(deleteBtn);
+
+      li.appendChild(checkbox);
+      li.appendChild(span);
+      li.appendChild(actions);
+
+      taskList.appendChild(li);
+
+      taskInput.value = "";
+      updateLimitMsg();
+    }
+
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+  </script>
+</body>
+</html>
